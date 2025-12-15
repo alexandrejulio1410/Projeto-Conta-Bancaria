@@ -2,10 +2,16 @@ import readlinesync = require("readline-sync");
 import { ContaCorrente } from './src/util/model/Contacorrente';
 import { ContaPoupanca } from './src/util/model/Contapoupanca';
 import { colors } from './src/util/colors';
+import { ContaController } from "./src/util/controller/ContaController";
+
 
 export function main() {
 
-    let opcao: number;
+    let contas: ContaController = new ContaController();
+
+    let opcao: number, agencia, tipo, saldo, limite, anivesario, numero: number;
+    let titular: string;
+    const tiposConta = ["Conta Corrente", "Conta Poupança"];
 
     // Objeto da Classe ContaCorrente (Teste)
     const contacorrente: ContaCorrente = new ContaCorrente(2, 123, 1, "Mariana", 15000, 1000);
@@ -22,7 +28,7 @@ export function main() {
     contapoupanca.visualizar();
     contapoupanca.depositar(1000);
     contapoupanca.visualizar();
-
+}
     while (true) {
 
         console.log(colors.bg.black, colors.fg.yellow, 
@@ -59,25 +65,71 @@ export function main() {
             case 1:
                 console.log(colors.fg.whitestrong, "\n\nCriar Conta\n\n", colors.reset);
                 
-                keyPress()
+                console.log("Digite o numero da agencia:")
+                agencia = readlinesync.questionInt("");
+
+                console.log("Digite o nome do titular da conta:")
+                titular = readlinesync.question("");
+
+                console.log("Digite o tipo da conta (1 - Conta Corrente / 2 - Conta Poupança):")
+                tipo = readlinesync.questionInt("");
+
+                console.log("Digite o saldo da conta (R$):" );
+                saldo = readlinesync.questionFloat("");
+
+                switch (tipo) {
+                    case 1:
+                        console.log("Digite o limite da conta (R$) :");
+                        limite = readlinesync.questionFloat(""); 
+                        contas.cadastrar(
+                            new ContaCorrente(conta.gerarnumero(), agencia, tipo, titular, saldo, limite));
+                break;
+                    case 2:
+                        console.log("Digite o dia do aniversário da conta poupanca :");
+                        anivesario = readlinesync.questionInt("");
+                        contas.cadastrar(
+                            new ContaPoupanca(contas.gerarnumero(), agencia, tipo, titular, saldo, anivesario));
                 break;
             case 2:
                 console.log(colors.fg.whitestrong, "\n\nListar todas as Contas\n\n", colors.reset);
-
+                contas.listarTodas();
                 keyPress()
                 break;
             case 3:
-                console.log(colors.fg.whitestrong, "\n\nConsultar dados da Conta - por número\n\n", colors.reset);
+                console.log(colors.fg.whitestrong, "\n\nConsultar dados da Conta - por número\n\n"
+                        , colors.reset);
+
+                console.log("Digite o numero da Conta"); 
+                numero = readlinesync.questionInt("");
+                contas.procurarPorNumero(numero);       
 
                 keyPress()
                 break;
             case 4:
                 console.log(colors.fg.whitestrong, "\n\nAtualizar dados da Conta\n\n", colors.reset);
+                console.log("Digite o numero  da Conta"); 
+                numero = readlinesync.questionInt("");
+                
+                let conta = contas.buscarnoArray(numero);
+                if (conta != null) {
 
+                    console.log("Digite o numero da agencia:")
+                    agencia = readlinesync.questionInt("");
+
+                    console.log("Digite o nome do titular da conta:")
+                    titular = readlinesync.question("");
+
+                    tipo = conta.tipo;
+
+                    console.log("Digite o saldo da conta:" );
+                    saldo = readlinesync.questionFloat("");
                 keyPress()
                 break;
             case 5:
                 console.log(colors.fg.whitestrong, "\n\nApagar uma Conta\n\n", colors.reset);
+                console.log("Digite o numero da Conta");
+                numero = readlinesync.questionInt("");
+                contas.deletar(numero);
 
                 keyPress()
                 break;
